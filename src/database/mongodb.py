@@ -6,7 +6,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.config.settings import settings
 from src.models.item import Item, ItemCreate, ItemUpdate
-from src.models.user import User, UserCreate, UserLogin
+from src.models.user import User, UserCreate
 
 
 class Database:

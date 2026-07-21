@@ -1,6 +1,5 @@
 """Authentication API routes."""
 from fastapi import APIRouter, HTTPException, Depends, status, Header
-from datetime import timedelta
 
 from src.models.user import UserCreate, UserLogin
 from src.services.user_service import UserService, ACCESS_TOKEN_EXPIRE_MINUTES

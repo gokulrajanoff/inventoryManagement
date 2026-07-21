@@ -2,7 +2,7 @@
 from typing import Optional
 from datetime import datetime, timedelta
 import bcrypt
-from jose import JWTError, jwt
+from jose import jwt
 
 from src.models.user import User, UserCreate, UserLogin
 from src.database.mongodb import Database
