@@ -1,0 +1,6 @@
+server
+python -m uvicorn src.main:app --host 127.0.0.1 --port 8001
+
+client
+cd my-react-app
+npm start
