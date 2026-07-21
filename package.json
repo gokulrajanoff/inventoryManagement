@@ -1,0 +1,10 @@
+{
+  "name": "project-runner",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "concurrently \"python -m uvicorn src.main:app --host 127.0.0.1 --port 8001\" \"cd my-react-app && npm start\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}
