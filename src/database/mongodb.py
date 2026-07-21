@@ -6,6 +6,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 
 from src.config.settings import settings
 from src.models.item import Item, ItemCreate, ItemUpdate
+from src.models.user import User, UserCreate, UserLogin
 
 
 class Database:
@@ -16,6 +17,13 @@ class Database:
         self._uri = settings.MONGODB_URI
         self._database_name = settings.MONGODB_DB
         self._collection_name = settings.MONGODB_COLLECTION
+        self._users_collection_name = "users"
+
+    @property
+    def users_collection(self):
+        if self.db is None:
+            return None
+        return self.db[self._users_collection_name]
 
     async def connect(self) -> None:
         if self.client is not None:
@@ -114,6 +122,45 @@ class Database:
 
         result = await self.collection.delete_one({"_id": self._normalize_id(item_id)})
         return result.deleted_count > 0
+
+    async def get_user_by_username(self, username: str) -> Optional[User]:
+        if self.users_collection is None:
+            await self.connect()
+
+        document = await self.users_collection.find_one({"username": username})
+        if document is None:
+            return None
+        return User.model_validate(self._serialize_document(document))
+
+    async def get_user_by_email(self, email: str) -> Optional[User]:
+        if self.users_collection is None:
+            await self.connect()
+
+        document = await self.users_collection.find_one({"email": email})
+        if document is None:
+            return None
+        return User.model_validate(self._serialize_document(document))
+
+    async def get_user_by_id(self, user_id: str | ObjectId) -> Optional[User]:
+        if self.users_collection is None:
+            await self.connect()
+
+        document = await self.users_collection.find_one({"_id": self._normalize_id(user_id)})
+        if document is None:
+            return None
+        return User.model_validate(self._serialize_document(document))
+
+    async def create_user(self, user: UserCreate, hashed_password: str) -> User:
+        if self.users_collection is None:
+            await self.connect()
+
+        document = user.model_dump()
+        document["hashed_password"] = hashed_password
+        result = await self.users_collection.insert_one(document)
+        created_document = await self.users_collection.find_one({"_id": result.inserted_id})
+        if created_document is None or "_id" not in created_document:
+            created_document = {**document, "_id": result.inserted_id}
+        return User.model_validate(self._serialize_document(created_document))
 
 
 db = Database()

@@ -1,13 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
 import List from './List';
 import Details from './Details';
+import SignIn from './pages/SignIn';
+import SignUp from './pages/SignUp';
+import Landing from './pages/Landing';
+import ProtectedRoute from './components/ProtectedRoute';
 import { API_URL } from './config';
+import { useAuth } from './contexts/AuthContext';
 
-function App() {
+function AppContent() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const { user, logout, loading: authLoading } = useAuth();
+  const location = useLocation();
+  
+  const hideNav = ['/landing', '/signin', '/signup'].includes(location.pathname);
 
   useEffect(() => {
     fetch(API_URL)
@@ -47,8 +56,8 @@ function App() {
   };
 
   return (
-    <Router>
-      <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50">
+      {!hideNav && (
         <nav className="bg-white border-b border-slate-200 px-4 py-3">
           <div className="max-w-5xl mx-auto flex justify-between items-center">
             <Link to="/" className="text-xl font-bold text-indigo-600 tracking-tight">
@@ -64,19 +73,73 @@ function App() {
               >
                 + New Item
               </Link>
+              {!authLoading && user ? (
+                <div className="flex items-center space-x-3">
+                  <span className="text-sm font-medium text-slate-700">{user.username}</span>
+                  <button 
+                    onClick={logout}
+                    className="text-sm bg-slate-100 text-slate-700 px-4 py-2 rounded-lg font-medium hover:bg-slate-200 transition-colors"
+                  >
+                    Logout
+                  </button>
+                </div>
+              ) : (
+                !authLoading && (
+                  <div className="flex items-center space-x-2">
+                    <Link
+                      to="/signin"
+                      className="text-sm font-medium text-slate-600 hover:text-indigo-600 px-3 py-2 transition-colors"
+                    >
+                      Sign In
+                    </Link>
+                    <Link
+                      to="/signup"
+                      className="text-sm bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-indigo-700 transition-colors shadow-sm shadow-indigo-200"
+                    >
+                      Sign Up
+                    </Link>
+                  </div>
+                )
+              )}
             </div>
           </div>
         </nav>
+      )}
 
-        <main className="max-w-5xl mx-auto px-4 py-8">
-          <Routes>
-            <Route path="/" element={<List items={items} loading={loading} error={error} onRefresh={refreshItems} />} />
-            <Route path="/create" element={<CreateItemPage onCreated={refreshItems} />} />
-            <Route path="/details/:id" element={<Details onDeleted={(itemId) => setItems(prev => prev.filter(item => item.id !== itemId))} />} />
-          </Routes>
-        </main>
-      </div>
-    </Router>
+      <main className="max-w-5xl mx-auto px-4 py-8">
+        <Routes>
+          <Route path="/landing" element={<Landing />} />
+          <Route path="/signin" element={<SignIn />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route 
+            path="/" 
+            element={
+              !authLoading && user ? (
+                <List items={items} loading={loading} error={error} onRefresh={refreshItems} />
+              ) : (
+                <Navigate to="/landing" replace />
+              )
+            } 
+          />
+          <Route 
+            path="/create" 
+            element={
+              <ProtectedRoute>
+                <CreateItemPage onCreated={refreshItems} />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/details/:id" 
+            element={
+              <ProtectedRoute>
+                <Details onDeleted={(itemId) => setItems(prev => prev.filter(item => item.id !== itemId))} />
+              </ProtectedRoute>
+            } 
+          />
+        </Routes>
+      </main>
+    </div>
   );
 }
 
@@ -203,6 +266,14 @@ function CreateItemPage({ onCreated }) {
         </form>
       </div>
     </div>
+  );
+}
+
+function App() {
+  return (
+    <Router>
+      <AppContent />
+    </Router>
   );
 }
 

@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     HOST: str = "0.0.0.0"
     PORT: int = 8000
 
+    # Auth settings
+    SECRET_KEY: str = "supersecretkey"
+
     class Config:
         env_file = ".env"
         case_sensitive = True
