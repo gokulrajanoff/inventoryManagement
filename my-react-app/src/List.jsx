@@ -42,9 +42,6 @@ function List({ items, loading, error, onRefresh }) {
           {items.map((item) => (
             <div key={item.id} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow group">
               <div className="flex justify-between items-start mb-4">
-                <div className="bg-indigo-50 text-indigo-700 text-xs font-bold px-2 py-1 rounded uppercase tracking-wider">
-                  ID: {item.id}
-                </div>
                 {item.on_sale && (
                   <div className="bg-emerald-100 text-emerald-700 text-xs font-bold px-2 py-1 rounded uppercase tracking-wider">
                     On Sale

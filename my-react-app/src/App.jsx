@@ -72,7 +72,7 @@ function App() {
           <Routes>
             <Route path="/" element={<List items={items} loading={loading} error={error} onRefresh={refreshItems} />} />
             <Route path="/create" element={<CreateItemPage onCreated={refreshItems} />} />
-            <Route path="/details/:id" element={<Details />} />
+            <Route path="/details/:id" element={<Details onDeleted={(itemId) => setItems(prev => prev.filter(item => item.id !== itemId))} />} />
           </Routes>
         </main>
       </div>
