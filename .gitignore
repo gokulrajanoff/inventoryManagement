@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+.venv/
+venv/
+*.egg-info/
+.eggs/
+
+# Node / npm
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs
+dist/
+build/
+
+# Git repos (disabled/copied)
+.git_disabled/
+
+# IDE / Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# AI / Config folders
+.claude/
+.continue/
+
+# Logs
+*.log
+
+# React app (my-react-app)
+my-react-app/node_modules/
+my-react-app/build/
+my-react-app/dist/
+my-react-app/.git_disabled/
+my-react-app/__pycache__/
