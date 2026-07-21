@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test *)",
+      "Bash(npm install *)",
+      "Bash(C:/Python313/python.exe *)",
+      "Bash(npm start *)",
+      "Bash(pkill -f \"uvicorn src.main:app\")",
+      "Bash(pkill -f \"vite\")",
+      "Bash(taskkill /F /IM node.exe /T)",
+      "Bash(taskkill /F /IM python.exe /T)",
+      "Bash(cmd /c \"taskkill /F /IM node.exe /T\")",
+      "Bash(cmd /c \"taskkill /F /IM python.exe /T\")",
+      "Bash(netstat -ano)",
+      "Bash(taskkill *)",
+      "Bash(cmd /c \"taskkill /F /PID 13768\")",
+      "mcp__ide__executeCode",
+      "Bash(.venv/Scripts/pip install *)"
+    ]
+  }
+}
