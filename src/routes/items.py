@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from typing import List
 from src.models.item import Item, ItemCreate, ItemUpdate
 from src.services.item_service import ItemService
-from src.database.fake_db import db
+from src.database.mongodb import db
 
 router = APIRouter(prefix="/items", tags=["items"])
 
@@ -19,7 +19,7 @@ async def create_item(
     service: ItemService = Depends(get_item_service),
 ) -> Item:
     """Create a new item."""
-    return service.create(item)
+    return await service.create(item)
 
 
 @router.get("", response_model=List[Item])
@@ -29,16 +29,16 @@ async def list_items(
     service: ItemService = Depends(get_item_service),
 ) -> List[Item]:
     """List all items with pagination."""
-    return service.get_all(skip=skip, limit=limit)
+    return await service.get_all(skip=skip, limit=limit)
 
 
 @router.get("/{item_id}", response_model=Item)
 async def get_item(
-    item_id: int,
+    item_id: str,
     service: ItemService = Depends(get_item_service),
 ) -> Item:
     """Get an item by ID."""
-    item = service.get_by_id(item_id)
+    item = await service.get_by_id(item_id)
     if item is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -49,12 +49,12 @@ async def get_item(
 
 @router.patch("/{item_id}", response_model=Item)
 async def update_item(
-    item_id: int,
+    item_id: str,
     item_update: ItemUpdate,
     service: ItemService = Depends(get_item_service),
 ) -> Item:
     """Update an item."""
-    updated_item = service.update(item_id, item_update)
+    updated_item = await service.update(item_id, item_update)
     if updated_item is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -65,11 +65,11 @@ async def update_item(
 
 @router.delete("/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_item(
-    item_id: int,
+    item_id: str,
     service: ItemService = Depends(get_item_service),
 ) -> None:
     """Delete an item."""
-    deleted = service.delete(item_id)
+    deleted = await service.delete(item_id)
     if not deleted:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

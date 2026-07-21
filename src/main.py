@@ -1,10 +1,14 @@
 """Main application entry point."""
 import importlib
+import logging
 import pkgutil
 from fastapi import FastAPI
 from src.config.settings import settings
 from src.middleware.cors import setup_cors
 from src.middleware.error_handler import setup_error_handlers
+from src.database.mongodb import db
+
+logger = logging.getLogger(__name__)
 
 
 def _discover_routers() -> list:
@@ -34,6 +38,20 @@ def create_app() -> FastAPI:
         version=settings.APP_VERSION,
         debug=settings.DEBUG,
     )
+
+    @app.on_event("startup")
+    async def startup():
+        try:
+            await db.connect()
+        except Exception as exc:
+            logger.warning("MongoDB connection unavailable during startup: %s", exc)
+
+    @app.on_event("shutdown")
+    async def shutdown():
+        try:
+            await db.close()
+        except Exception as exc:
+            logger.warning("MongoDB shutdown error: %s", exc)
 
     # Setup middleware
     setup_cors(app)

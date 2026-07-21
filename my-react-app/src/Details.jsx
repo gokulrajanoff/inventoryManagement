@@ -4,12 +4,12 @@ import { API_URL } from './config';
 
 function Details() {
   const { id } = useParams();
-  const itemId = parseInt(id, 10);
+  const itemId = id;
   const [item, setItem] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    fetch(`${API_URL}/${itemId}`)
+    fetch(`${API_URL}/${encodeURIComponent(itemId)}`)
       .then((response) => {
         if (!response.ok) {
           throw new Error('Item not found');

@@ -1,7 +1,6 @@
 """Item model schema."""
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict, model_validator
 from typing import Optional
-
 
 class ItemBase(BaseModel):
     """Base item schema."""
@@ -26,7 +25,21 @@ class ItemUpdate(BaseModel):
 
 class Item(ItemBase):
     """Item schema with ID."""
-    id: int = Field(..., description="Unique identifier for the item")
+    id: Optional[str] = Field(default=None)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(
+        populate_by_name=True,
+        arbitrary_types_allowed=True,
+    )
+
+    @model_validator(mode="before")
+    @classmethod
+    def normalize_id(cls, data):
+        if isinstance(data, dict):
+            normalized = dict(data)
+            if "_id" in normalized and "id" not in normalized:
+                normalized["id"] = str(normalized.pop("_id"))
+            elif "id" in normalized and normalized["id"] is None and "_id" in normalized:
+                normalized["id"] = str(normalized["_id"])
+            return normalized
+        return data

@@ -1,4 +1,4 @@
 """Database package."""
-from src.database.fake_db import FakeDB, db
+from src.database.mongodb import Database, db
 
-__all__ = ["FakeDB", "db"]
+__all__ = ["Database", "db"]

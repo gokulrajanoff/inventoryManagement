@@ -16,6 +16,11 @@ class Settings(BaseSettings):
     CORS_ALLOW_METHODS: List[str] = ["*"]
     CORS_ALLOW_HEADERS: List[str] = ["*"]
 
+    # MongoDB settings
+    MONGODB_URI: str = "mongodb://localhost:27017"
+    MONGODB_DB: str = "app_db"
+    MONGODB_COLLECTION: str = "items"
+
     # Server settings
     HOST: str = "0.0.0.0"
     PORT: int = 8000
